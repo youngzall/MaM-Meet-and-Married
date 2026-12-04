@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MAM - Meet and Married</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+    body { background: #f4f1f4; color: #222; display: flex; justify-content: center; height: 100dvh; overflow: hidden; }
+    .app { width: 100%; max-width: 430px; background: #fff; display: flex; flex-direction: column; height: 100dvh; box-shadow: 0 0 20px rgba(0,0,0,0.08); position: relative; }
+    
+    /* Header */
+    header { padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f0e6ec; background: #fff; }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .logo-badge { background: linear-gradient(135deg, #be185d, #e11d48); color: #fff; font-weight: 800; padding: 5px 10px; border-radius: 10px; font-size: 15px; letter-spacing: 1px; }
+    .brand-sub { font-size: 12px; color: #888; font-weight: 600; }
+    .pill { background: #fdf2f8; color: #be185d; font-size: 11px; padding: 4px 10px; border-radius: 20px; font-weight: 600; border: 1px solid #fbcfe8; }
+
+    /* Main Views */
+    .view { flex: 1; overflow-y: auto; padding: 16px; display: none; flex-direction: column; }
+    .view.active { display: flex; }
+
+    /* Explore Card */
+    .card-container { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+    .profile-card { border-radius: 20px; overflow: hidden; box-shadow: 0 10px 25px rgba(190, 24, 93, 0.12); background: #fff; border: 1px solid #f3e8ee; display: flex; flex-direction: column; }
+    .avatar-box { height: 260px; display: flex; flex-direction: column; justify-content: flex-end; padding: 20px; color: #fff; position: relative; }
+    .avatar-emoji { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -60%); font-size: 84px; }
+    .avatar-overlay { background: linear-gradient(to top, rgba(0,0,0,0.75), transparent); position: absolute; inset: 0; }
+    .card-header-info { position: relative; z-index: 2; }
+    .card-name { font-size: 24px; font-weight: 700; }
+    .card-job { font-size: 13px; opacity: 0.9; margin-top: 2px; }
+    .card-body { padding: 16px; }
+    .target-tag { display: inline-block; background: #fff1f2; color: #be185d; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 8px; margin-bottom: 10px; }
+    .card-bio { font-size: 14px; color: #444; line-height: 1.45; }
+
+    /* Action Buttons */
+    .actions { display: flex; justify-content: center; gap: 22px; padding: 18px 0 8px; }
+    .btn-act { width: 60px; height: 60px; border-radius: 50%; border: none; font-size: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 15px rgba(0,0,0,0.1); transition: transform 0.15s; }
+    .btn-act:active { transform: scale(0.92); }
+    .btn-pass { background: #fff; color: #9ca3af; border: 1px solid #e5e7eb; }
+    .btn-super { background: #fffbeb; color: #d97706; border: 1px solid #fde68a; width: 52px; height: 52px; font-size: 20px; margin-top: 4px; }
+    .btn-like { background: linear-gradient(135deg, #be185d, #e11d48); color: #fff; }
+
+    /* Chat View */
+    .match-list { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 12px; border-bottom: 1px solid #f3f4f6; margin-bottom: 12px; }
+    .match-item { text-align: center; cursor: pointer; min-width: 68px; }
+    .match-circle { width: 58px; height: 58px; border-radius: 50%; background: #fdf2f8; border: 2px solid #be185d; display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 4px; }
+    .match-name { font-size: 12px; font-weight: 600; color: #333; }
+    .chat-box { flex: 1; display: flex; flex-direction: column; background: #fafafa; border-radius: 14px; border: 1px solid #eee; overflow: hidden; }
+    .chat-header { padding: 10px 14px; background: #fff; border-bottom: 1px solid #eee; font-weight: 600; font-size: 14px; color: #be185d; }
+    .messages { flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .msg { max-width: 78%; padding: 9px 13px; border-radius: 14px; font-size: 13.5px; line-height: 1.4; }
+    .msg.them { background: #fff; border: 1px solid #e5e7eb; align-self: flex-start; border-bottom-left-radius: 4px; }
+    .msg.me { background: #be185d; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .chat-input { display: flex; padding: 8px; background: #fff; border-top: 1px solid #eee; gap: 8px; }
+    .chat-input input { flex: 1; border: 1px solid #ddd; border-radius: 20px; padding: 8px 14px; font-size: 13.5px; outline: none; }
+    .chat-input button { background: #be185d; color: #fff; border: none; border-radius: 20px; padding: 8px 16px; font-weight: 600; cursor: pointer; }
+
+    /* Profile View */
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; color: #555; margin-bottom: 5px; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 10px; font-size: 14px; }
+    .btn-save { width: 100%; padding: 12px; background: #be185d; color: #fff; border: none; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 6px; }
+
+    /* Bottom Nav */
+    nav { display: flex; border-top: 1px solid #f0e6ec; background: #fff; }
+    nav button { flex: 1; padding: 12px 0; border: none; background: none; font-size: 12px; font-weight: 600; color: #888; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    nav button.active { color: #be185d; }
+    nav button span { font-size: 18px; }
+
+    /* Match Modal */
+    .modal { position: absolute; inset: 0; background: rgba(131, 24, 67, 0.94); color: #fff; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; z-index: 50; }
+    .modal.show { display: flex; }
+    .modal h2 { font-size: 30px; margin-bottom: 8px; }
+    .modal p { font-size: 14px; opacity: 0.9; margin-bottom: 24px; max-width: 280px; }
+    .modal button { background: #fff; color: #be185d; border: none; padding: 12px 26px; border-radius: 25px; font-weight: 700; font-size: 14px; cursor: pointer; margin-bottom: 10px; width: 220px; }
+    .modal button.sec { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.5); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo-badge">MAM</div>
+        <div class="brand-sub">Meet and Married</div>
+      </div>
+      <div class="pill">💍 Serius Menikah</div>
+    </header>
+
+    <!-- VIEW 1: JELAJAH -->
+    <div id="view-explore" class="view active">
+      <div class="card-container" id="card-area"></div>
+      <div class="actions" id="action-buttons">
+        <button class="btn-act btn-pass" onclick="swipe('pass')">✕</button>
+        <button class="btn-act btn-super" onclick="swipe('super')">★</button>
+        <button class="btn-act btn-like" onclick="swipe('like')">♥</button>
+      </div>
+    </div>
+
+    <!-- VIEW 2: MATCH & CHAT -->
+    <div id="view-chat" class="view">
+      <div style="font-size:12px; font-weight:700; color:#888; margin-bottom:8px;">KECOCOKAN BARU</div>
+      <div class="match-list" id="match-list"></div>
+      <div class="chat-box" id="chat-box">
+        <div class="chat-header" id="chat-with">Pilih pasangan untuk mulai ta'aruf / chat</div>
+        <div class="messages" id="messages"></div>
+        <div class="chat-input">
+          <input type="text" id="msg-input" placeholder="Tulis salam perkenalan..." />
+          <button onclick="sendMsg()">Kirim</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 3: PROFIL SAYA -->
+    <div id="view-profile" class="view">
+      <h3 style="margin-bottom:14px; color:#be185d;">Profil Saya</h3>
+      <div class="form-group">
+        <label>Nama Lengkap</label>
+        <input type="text" id="my-name" value="Pengguna MAM" />
+      </div>
+      <div class="form-group">
+        <label>Usia & Kota Domisili</label>
+        <input type="text" id="my-city" value="26 • Bandung" />
+      </div>
+      <div class="form-group">
+        <label>Target Menikah</label>
+        <select id="my-target">
+          <option>Siap menikah dalam 6 bulan</option>
+          <option selected>Target menikah tahun ini</option>
+          <option>Target menikah 1–2 tahun lagi</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Visi Pernikahan Singkat</label>
+        <textarea id="my-bio" rows="3">Mencari pasangan yang berkomitmen, saling mendukung, dan siap membangun keluarga harmonis.</textarea>
+      </div>
+      <button class="btn-save" onclick="saveProfile()">Simpan Profil</button>
+    </div>
+
+    <!-- MODAL MATCH -->
+    <div class="modal" id="match-modal">
+      <div style="font-size:54px; margin-bottom:10px;">💍✨</div>
+      <h2>It's a Match!</h2>
+      <p id="match-desc">Anda dan pasangan memiliki visi menikah yang sejalan.</p>
+      <button onclick="goToChat()">Mulai Obrolan Serius</button>
+      <button class="sec" onclick="closeModal()">Lanjut Jelajah</button>
+    </div>
+
+    <nav>
+      <button class="active" onclick="switchTab('explore', this)"><span>🔥</span>Jelajah</button>
+      <button onclick="switchTab('chat', this)"><span>💬</span>Match & Chat</button>
+      <button onclick="switchTab('profile', this)"><span>👤</span>Profil</button>
+    </nav>
+  </div>
+
+  <script>
+    const candidates = [
